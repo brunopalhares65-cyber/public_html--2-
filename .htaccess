@@ -1,0 +1,27 @@
+RewriteEngine On
+
+# ===========================================================================
+#  API (os arquivos PHP ficam na raiz do projeto)
+# ===========================================================================
+RewriteRule ^api/public/create-pix-payment$ bynet-pix.php?action=create [L,QSA]
+RewriteRule ^api/public/check-pix-payment-status$ bynet-pix.php?action=status [L,QSA]
+
+# ===========================================================================
+#  Site servido a partir do BUILD (pasta dist/), igual ao router.php local.
+#  IMPORTANTE: o index.html da RAIZ é o fonte do Vite (aponta pra /src/main.tsx)
+#  e NÃO funciona em hospedagem estática. O que vai pro ar é sempre o dist/.
+# ===========================================================================
+
+# Home -> index.html compilado do build
+RewriteRule ^$ dist/index.html [L]
+
+# Se o caminho existe dentro de dist/ (ex.: /assets/index-xxxx.js), serve de lá
+RewriteCond %{DOCUMENT_ROOT}/dist%{REQUEST_URI} -f
+RewriteRule ^ dist%{REQUEST_URI} [L]
+
+# Arquivos reais que ficam na raiz (ex.: favicon.ico) passam direto
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Qualquer outra rota (SPA do TanStack Router) -> index.html compilado
+RewriteRule ^ dist/index.html [L]
